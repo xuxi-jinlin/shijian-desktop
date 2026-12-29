@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dF4+oibq5YkZuETibm5e4lOE1rvE6grc8l9/aHOA/L4='; style-src 'sha256-X9N/rYos1Xh9MsRhBJ81DFhdfRSbhjf0og0LwjPwF1Q='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>时笺 · 单标签页提醒</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#183d38;background:#f2f7f5}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{width:min(100%,474px);padding:26px 28px 22px;background:white;border:1px solid #dce9e4;border-radius:23px;box-shadow:0 10px 34px #173e3420}
+header,.brand,.status,.privacy,button{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px}
+.brand{gap:10px;color:#163c36;font-size:21px;font-weight:700;letter-spacing:1px}
+.status{gap:7px;border-radius:20px;padding:4px 11px;background:#edf5f2;color:#416a60;font-size:13px}
+.status::before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+[data-active] .status{color:#086e5a;background:#dff6ec}
+h1{margin:23px 0 6px;font-size:23px;line-height:1.5}
+p{margin:0;color:#4f6964}
+button{width:100%;gap:9px;justify-content:center;background:#137e6c;color:white;font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:12px;border:0;border-radius:12px;margin:19px 0 16px}
+button:hover{background:#0e685a}
+button:focus-visible{outline:3px solid #69b7a9;outline-offset:3px}
+button:disabled{background:#5a8f85;cursor:wait}
+[hidden]{display:none!important}
+aside{border-radius:13px;background:#ecf7f2;color:#27594f;padding:14px 16px}
+aside p{font-size:14px;color:inherit;margin-top:4px}
+.privacy{gap:9px;align-items:flex-start;margin-top:15px;color:#627972;font-size:13px}
+svg{flex:none}
+.privacy svg{margin-top:3px}
+[role=alert]{color:#9b5413;font-size:14px}
+@media(max-width:420px),(max-height:500px){body{padding:8px}main{padding:16px;border-radius:17px}h1{font-size:20px;margin-top:14px}button{margin:12px 0}aside{padding:10px 13px}.privacy{margin-top:10px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#147e6c"/><path d="M26 10.6A11.5 11.5 0 1 0 31 20M19.7 13.1v7.3l5.2 3.1" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 15c.3-5.4 3.2-7.4 7.8-7.6-.3 4.9-3 7.5-7.8 7.6Z" fill="#ffdf8e"/></svg>时笺</div>
+    <span id="status" class="status">等待选择</span>
+  </header>
+  <section role="status" aria-live="polite">
+    <h1 id="heading">选择要监视的网页</h1>
+    <p id="guide">在浏览器的共享窗口中选择「标签页」，选中目标网页后点击「共享」。请勿选择整个窗口或屏幕。</p>
+  </section>
+  <button type="button" id="action">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 10h18M6 7.3h4"/></svg>
+    <span id="label">选择一个标签页</span>
+  </button>
+  <p role="alert" id="error"></p>
+  <aside id="notice">
+    <strong>请保持这个辅助页打开</strong>
+    <p>关闭目标标签页或点击「停止共享」都会触发提醒。切换标签页、刷新目标网页不会触发提醒。</p>
+  </aside>
+  <p class="privacy"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2 3 5v4q0 6 7 9 7-3 7-9V5Z"/><path d="m6.5 10 2.2 2.3 4.6-4.8"/></svg>此方式需要将标签页共享给本机辅助页。辅助页只检测共享是否结束，不播放、不读取画面帧、不录制、不上传，也不向时笺发送网页标题。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const action=$('action');
+let phase='idle', stream=null, timer, checking=false, failures=0;
+const stopTracks=s=>s?.getTracks().forEach(track=>track.stop());
+function release(){
+  const previous=stream;
+  stream=null;
+  stopTracks(previous);
+}
+function finish(heading,message){
+  phase='done';
+  clearInterval(timer);
+  release();
+  action.hidden=$('notice').hidden=true;
+  $('error').textContent='';
+  $('status').textContent='已停止';
+  $('heading').textContent=heading;
+  $('guide').textContent=message;
+  document.querySelector('main').removeAttribute('data-active');
+}
+function signalLost(){
+  try {navigator.sendBeacon('lost');}catch{}
+}
+async function contact(path,method='GET'){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),3500);
+  try{
+    const r=await fetch(path,{method,cache:'no-store',mode:'same-origin',redirect:'error',credentials:'omit',signal:controller.signal});
+    if(!r.ok)throw new Error('unavailable');
+    return (await r.text()).trim();
+  }finally{clearTimeout(timeout);}
+}
+async function check(){
+  if(checking||phase==='done'||phase==='ending')return;
+  checking=true;
+  try{
+    const status=await contact('status');
+    failures=0;
+    if(status==='stop' && phase!=='done' && phase!=='ending')
+      finish('时笺已停止监视','共享已停止，可以关闭此辅助页。');
+  }catch{
+    if(++failures>=3 && phase!=='done' && phase!=='ending'){
+      finish('与时笺的连接已中断','共享已停止，可以关闭此辅助页。请回到时笺重新选择，或手动结束活动。');
+      signalLost();
+    }
+  }finally{checking=false;}
+}
+async function end(){
+  if(phase!=='active')return;
+  phase='ending';
+  action.disabled=true;
+  $('label').textContent='正在通知时笺…';
+  release();
+  try{
+    await contact('end','POST');
+    if(phase==='ending')finish('已通知时笺','共享已结束，可以关闭此辅助页。');
+  }catch{
+    if(phase==='ending'){
+      finish('未能确认提醒','共享已停止，可以关闭此辅助页。请回到时笺查看活动状态，必要时手动结束。');
+      signalLost();
+    }
+  }
+}
+async function choose(){
+  if(phase!=='idle')return;
+  phase='picking';
+  action.disabled=true;
+  $('label').textContent='正在选择…';
+  $('error').textContent='';
+  let selected;
+  try{
+    selected=await navigator.mediaDevices.getDisplayMedia({
+      video:{displaySurface:'browser',frameRate:{ideal:1,max:1}},audio:false,
+      monitorTypeSurfaces:'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'
+    });
+    if(phase!=='picking'){stopTracks(selected);return;}
+    const track=selected.getVideoTracks()[0];
+    if(!track || track.readyState!=='live' || track.getSettings().displaySurface!=='browser'){
+      stopTracks(selected);
+      $('error').textContent='未选到单个浏览器标签页，已停止共享。请重新选择「标签页」。';
+      return;
+    }
+    stream=selected;
+    phase='starting';
+    track.addEventListener('ended',()=>{if(stream===selected)end();},{once:true});
+    $('label').textContent='正在连接时笺…';
+    await contact('start','POST');
+    if(phase!=='starting')return;
+    phase='active';
+    if(track.readyState!=='live'){end();return;}
+    document.querySelector('main').setAttribute('data-active','');
+    $('status').textContent='正在监视';
+    $('heading').textContent='已连接一个标签页';
+    $('guide').textContent='可以切回目标网页继续使用。需要提前结束时，也可以点下方按钮通知时笺。';
+    $('label').textContent='结束并提醒';
+    action.disabled=false;
+  }catch(e){
+    if(phase==='done')return;
+    if(phase==='starting'){
+      finish('未能连接时笺','共享已停止。请关闭此辅助页，回到时笺重新选择。');
+      signalLost();
+      return;
+    }
+    stopTracks(selected);
+    $('error').textContent=e.name==='NotAllowedError'||e.name==='AbortError'?
+      '未开始共享，可以重新选择。':'无法共享标签页，请使用支持标签页共享的浏览器重试。';
+  }finally{
+    if(phase==='picking'){
+      phase='idle';
+      action.disabled=false;
+      $('label').textContent='选择一个标签页';
+    }
+  }
+}
+action.addEventListener('click',()=>phase==='active'?end():choose());
+window.addEventListener('pagehide',()=>{
+  if(phase==='done')return;
+  finish('辅助页已断开','请回到时笺重新选择标签页，或手动结束活动。');
+  signalLost();
+});
+timer=setInterval(check,2000);
+check();
+</script>
+</body>
+</html>

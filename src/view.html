@@ -1,0 +1,205 @@
+<div id="sj-office" lang="zh-CN" aria-label="时笺办公提醒">
+  <div class="sj-layout"><div class="sj-shell">
+    <header class="sj-head">
+      <div class="sj-brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M0 17C0 4 4 0 17 0H23C36 0 40 4 40 17V23C40 36 36 40 23 40H17C4 40 0 36 0 23Z" fill="var(--sj-main)"/>
+          <path d="M26 10.6A11.5 11.5 0 1 0 31 20" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M19.7 13.1v7.3l5.2 3.1" stroke="#fff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M27 15c.3-5.4 3.2-7.4 7.8-7.6-.3 4.9-3 7.5-7.8 7.6Z" fill="#ffdf8e"/>
+        </svg>
+        <h1>时笺</h1><span class="sj-divider"></span><span class="sj-tagline">办公提醒</span>
+      </div>
+      <div class="sj-head-tools">
+        <div class="sj-date"><span data-icon="calendar"></span><time id="sj-today"></time></div>
+        <span class="sj-divider"></span>
+        <button type="button" id="sj-pet-settings" aria-haspopup="dialog" aria-label="桌宠设置"><span data-icon="pet"></span>桌宠</button>
+        <button type="button" role="switch" aria-checked="false" aria-label="桌面提醒" id="sj-desktop" hidden><span data-icon="desktop"></span><span class="sj-switch-label">桌面提醒</span><span class="sj-switch"></span></button>
+        <button type="button" role="switch" aria-checked="true" aria-label="提醒提示音" id="sj-sound"><span data-icon="volume"></span><span class="sj-switch-label">提示音</span><span class="sj-switch"></span></button>
+      </div>
+    </header>
+    <section id="sj-plan" hidden aria-label="整天行程">
+      <div class="sj-plan-head">
+        <div><span class="sj-plan-badge" data-icon="agenda"></span><h2>整天行程</h2></div>
+        <button type="button" id="sj-plan-back"><span data-icon="close"></span>返回提醒</button>
+      </div>
+      <div class="sj-plan-settings">
+        <div class="sj-plan-date">
+          <label for="sj-plan-day">行程日期</label>
+          <div class="sj-choose-day">
+            <button type="button" data-offset="0" aria-pressed="true">今天</button>
+            <button type="button" data-offset="1" aria-pressed="false">明天</button>
+          </div>
+          <input type="date" id="sj-plan-day" aria-label="行程日期">
+        </div>
+        <label class="sj-remind-when"><span>时间段提醒</span><select id="sj-plan-policy">
+          <option value="start">开始时提醒</option>
+          <option value="both">开始和结束都提醒</option>
+          <option value="end">结束时提醒</option>
+        </select></label>
+      </div>
+      <div class="sj-plan-content">
+        <div class="sj-plan-write">
+          <div class="sj-panel-title"><label for="sj-plan-input">写下行程</label><button type="button" id="sj-plan-sample">填入明天的示例</button></div>
+          <textarea id="sj-plan-input" spellcheck="false" rows="9" aria-label="整天行程文本" placeholder="09:00–10:30  撰写项目方案&#10;10:30–11:00  部门例会&#10;下午两点到三点  拜访客户&#10;17:30  提交日报"></textarea>
+          <p class="sj-plan-hint">可整段粘贴，用换行、逗号或分号分隔。只写一个时间点，就在该时刻提醒。</p>
+          <p id="sj-plan-source-note" role="status" hidden></p>
+        </div>
+        <div class="sj-plan-review">
+          <div class="sj-panel-title"><h3>识别结果 <span id="sj-plan-count">0</span></h3><span class="sj-plan-hint" id="sj-review-hint" hidden>时间和事项可直接修改</span></div>
+          <div id="sj-plan-empty"><span data-icon="agenda"></span><p>输入后，这里会列出每项安排</p></div>
+          <div id="sj-plan-rows" hidden>
+            <div class="sj-day-grid sj-day-labels"><input type="checkbox" id="sj-plan-all" aria-label="全选可添加的行程"><span>开始</span><span></span><span>结束</span><span>事项</span></div>
+            <div id="sj-day-items"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sj-plan-bottom">
+        <div><p id="sj-plan-stats" aria-live="polite">还没有选择行程</p><p id="sj-plan-alert" role="alert" hidden></p></div>
+        <button type="button" class="sj-primary" id="sj-plan-save" disabled><span data-icon="plus"></span>确认添加</button>
+      </div>
+    </section>
+    <section class="sj-hero" aria-label="专注计时">
+      <div class="sj-lake" aria-hidden="true"><!--LAKE--></div>
+      <div id="sj-pet-home" hidden>
+        <span class="sj-pet-bubble" id="sj-pet-says"></span>
+        <button type="button" id="sj-pet-touch" title="摸摸桌宠" aria-label="摸摸桌宠">
+          <span class="sj-pet-aura" aria-hidden="true"></span>
+          <span class="sj-pet-sprite" data-pose="idle" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="sj-hero-content">
+        <div class="sj-focus-label"><span data-icon="timer"></span><h2 id="sj-focus-title">专注计时</h2><span id="sj-state" hidden></span></div>
+        <div id="sj-display" role="timer" aria-label="剩余时间">25:00</div>
+        <p id="sj-live-info" hidden></p>
+        <div class="sj-hero-actions">
+          <button type="button" class="sj-primary" id="sj-start"><span data-icon="play"></span>开始专注</button>
+          <button type="button" class="sj-secondary" id="sj-adjust"><span data-icon="sliders"></span>调整时长</button>
+          <button type="button" class="sj-secondary" id="sj-finish" hidden><span data-icon="check"></span>完成</button>
+          <button type="button" class="sj-primary" id="sj-end-activity" hidden><span data-icon="flag"></span>结束活动</button>
+          <button type="button" class="sj-secondary" id="sj-reconnect" hidden>重新选窗口</button>
+          <button type="button" class="sj-secondary" id="sj-cancel-activity" hidden>取消</button>
+        </div>
+      </div>
+    </section>
+    <div class="sj-columns">
+      <section class="sj-box sj-create" aria-label="新建提醒">
+        <div class="sj-create-head"><h2>新建提醒</h2><button id="sj-open-plan" type="button"><span data-icon="agenda"></span>整天行程</button></div>
+        <div class="sj-modes" role="group" aria-label="设置方式">
+          <button type="button" data-mode="text" aria-pressed="true"><span data-icon="sparkles"></span>一句话</button>
+          <button type="button" data-mode="timer" aria-pressed="false"><span data-icon="timer"></span>倒计时</button>
+          <button type="button" data-mode="alarm" aria-pressed="false"><span data-icon="alarm"></span>指定时间</button>
+          <button type="button" data-mode="after" aria-pressed="false"><span data-icon="flag"></span>结束后</button>
+        </div>
+        <form id="sj-form" novalidate autocomplete="off">
+          <div id="sj-free">
+            <input id="sj-cmd" aria-label="用一句话设置提醒" maxlength="180" placeholder="例如，整理报表 30 分钟" />
+            <div class="sj-hints">
+              <div id="sj-examples"><span>试试</span><button type="button" data-example="写周报 25 分钟">写周报 25 分钟</button><button type="button" data-example="打完游戏提醒我发周报">打完游戏提醒我发周报</button><button type="button" data-example="明早 9 点开会">明早 9 点开会</button></div>
+              <div id="sj-result" aria-live="polite" hidden></div>
+            </div>
+          </div>
+          <div id="sj-manual" hidden>
+            <input id="sj-title" aria-label="提醒事项" maxlength="100" placeholder="要做什么？" />
+            <div id="sj-duration" class="sj-field-row">
+              <input id="sj-length" aria-label="时长" type="number" min="1" max="9999" step="1" value="25" inputmode="numeric" />
+              <select id="sj-unit" aria-label="时长单位"><option value="60000">分钟</option><option value="3600000">小时</option><option value="1000">秒</option></select>
+            </div>
+            <div id="sj-absolute" class="sj-field-row" hidden>
+              <input type="date" id="sj-day" aria-label="提醒日期" required />
+              <input type="time" id="sj-time" aria-label="提醒时刻" required />
+            </div>
+          </div>
+          <div id="sj-after" hidden>
+            <label class="sj-activity-field"><span>当前活动</span><input id="sj-activity-name" maxlength="64" value="打游戏" placeholder="打游戏、开会…"></label>
+            <label class="sj-activity-field"><span>结束提醒</span><input id="sj-followup" maxlength="180" placeholder="例如，给客户回电话"></label>
+            <div class="sj-hold-choice">
+              <label><input type="checkbox" id="sj-hold"><span>顺延已有安排</span><span id="sj-hold-count"></span></label>
+              <p id="sj-hold-hint"></p>
+            </div>
+            <div class="sj-watch-choice" role="group" aria-label="如何判断活动结束">
+              <button type="button" data-watch="auto" aria-pressed="false"><span data-icon="window"></span>监视窗口</button>
+              <button type="button" data-watch="manual" aria-pressed="true"><span data-icon="check"></span>手动结束</button>
+            </div>
+            <p id="sj-watch-tip"></p>
+          </div>
+          <p id="sj-error" role="alert" hidden></p>
+          <button type="submit" class="sj-primary" id="sj-submit"><span data-icon="plus"></span>添加提醒</button>
+        </form>
+      </section>
+      <section class="sj-box sj-agenda" aria-label="我的提醒">
+        <div class="sj-agenda-head">
+          <div class="sj-list-name"><h2 id="sj-list-title">我的提醒</h2><span id="sj-count">0</span></div>
+          <button type="button" id="sj-history"><span data-icon="history"></span>已完成</button>
+        </div>
+        <div id="sj-activity-row" hidden>
+          <span data-icon="flag"></span>
+          <div><strong id="sj-activity-row-title"></strong><p id="sj-activity-row-info"></p></div>
+        </div>
+        <div class="sj-empty" id="sj-empty">
+          <svg aria-hidden="true" class="sj-empty-art" width="132" height="92" viewBox="0 0 132 92" fill="none">
+            <ellipse cx="66" cy="80" rx="29" ry="3.2" fill="var(--sj-shadow-ink)" opacity=".1"/>
+            <circle cx="66" cy="43" r="35" fill="var(--sj-fog)"/>
+            <g transform="rotate(12 65 45)">
+              <path d="M61 25v-2a4.5 4.5 0 0 1 9 0v2" stroke="var(--sj-bell-edge)" stroke-width="2.3" stroke-linecap="round"/>
+              <circle cx="65.5" cy="60.5" r="6.5" fill="#fac271" stroke="#c7893f" stroke-width="1.8"/>
+              <path d="M45 57c5-6 5-9 5-16 0-10 6.4-16.2 15.5-16.2S81 31 81 41c0 7 0 10 5 16 1.5 2 .3 4.4-2 4.4H47c-2.3 0-3.5-2.4-2-4.4Z" fill="var(--sj-bell)" stroke="var(--sj-bell-edge)" stroke-width="2.2"/>
+              <path d="M72 27.6C77 31 78.7 36 78.4 42.8c-.3 6.9.9 11.9 5.5 16.4l-8.2.1C70.7 50 77.7 38.5 72 27.6Z" fill="var(--sj-bell-edge)" opacity=".17"/>
+              <path d="M55.3 40c.5-4.1 2.3-6.8 5.1-8.2" stroke="white" stroke-linecap="round" stroke-width="3.6"/>
+            </g>
+            <g stroke="var(--sj-bell-edge)" stroke-linecap="round" stroke-width="2.4"><path d="M38 26q-4 4-4 9M96 32q3 4 3 9"/></g>
+            <path d="M98 8q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8M29 55q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="#ebb155"/>
+            <circle cx="108" cy="56" r="2.7" fill="#9fcfc1"/><circle cx="25" cy="22" r="2" fill="#b1d9cb"/>
+          </svg>
+          <p id="sj-empty-text">还没有待提醒的事项</p>
+          <button type="button" id="sj-try"><span data-icon="ring"></span>体验 5 秒提醒</button>
+        </div>
+        <div id="sj-rows"></div>
+      </section>
+    </div>
+    <footer class="sj-note">
+      <span class="sj-note-info"><span data-icon="info"></span><span id="sj-note-text">提醒保存在当前浏览器。请保持本页打开，电脑休眠时提醒可能延迟。</span></span>
+      <button type="button" id="sj-backup" aria-haspopup="dialog">备份与导入</button>
+    </footer>
+  </div></div>
+    <input id="sj-backup-file" type="file" accept=".json,application/json" hidden aria-label="选择时笺备份文件">
+    <div id="sj-toast" role="status" hidden></div>
+    <div class="sj-overlay" id="sj-overlay" hidden>
+      <section class="sj-dialog" role="dialog" aria-modal="true" aria-labelledby="sj-dialog-title">
+        <div id="sj-dialog-symbol" hidden></div>
+        <div id="sj-pet-scene" hidden>
+          <span class="sj-pet-stars" aria-hidden="true"></span>
+          <span class="sj-pet-sprite" data-pose="ring" aria-hidden="true"></span>
+          <div class="sj-pet-bubble"><small id="sj-pet-who"></small><strong id="sj-pet-call"></strong></div>
+        </div>
+        <div id="sj-pet-cover" hidden><span class="sj-pet-sprite" data-pose="wave" aria-hidden="true"></span><span id="sj-pet-cover-name"></span></div>
+        <h2 id="sj-dialog-title"></h2>
+        <p id="sj-dialog-desc"></p>
+        <div id="sj-agenda-summary" hidden></div>
+        <div id="sj-pet-options" hidden>
+          <div class="sj-pet-option">
+            <label for="sj-pet-name">桌宠昵称</label>
+            <input id="sj-pet-name" autocomplete="off" maxlength="10" value="小铃" placeholder="小铃">
+          </div>
+          <div class="sj-pet-option">
+            <span>桌宠陪伴和提醒</span>
+            <button type="button" id="sj-pet-enable" role="switch" aria-label="桌宠陪伴和提醒" aria-checked="true"><span class="sj-switch"></span></button>
+          </div>
+          <div class="sj-pet-option">
+            <span>跨应用悬浮小窗</span>
+            <button type="button" id="sj-pet-window"><span data-icon="popout"></span><span id="sj-pet-window-label">打开小窗</span></button>
+          </div>
+          <p id="sj-pet-tip" role="status"></p>
+        </div>
+        <form id="sj-custom" hidden novalidate>
+          <div class="sj-quick" role="group" aria-label="常用时长">
+            <button type="button" data-min="15">15 分钟</button><button type="button" data-min="25">25 分钟</button>
+            <button type="button" data-min="45">45 分钟</button><button type="button" data-min="60">60 分钟</button>
+          </div>
+          <label class="sj-own"><span>自定义</span><input type="number" id="sj-minutes" aria-label="自定义分钟数" min="1" max="999" step="1" inputmode="numeric" /><span>分钟</span></label>
+          <p id="sj-custom-error" role="alert" hidden></p>
+        </form>
+        <div id="sj-dialog-actions"></div>
+      </section>
+    </div>
+</div>

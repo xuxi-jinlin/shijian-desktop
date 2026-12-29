@@ -1,0 +1,57 @@
+#sj-office .sj-modes {grid-template-columns:1fr 1fr 1.15fr 1fr}
+#sj-office .sj-modes button {gap:5px}
+#sj-office .sj-modes .sj-icon {width:17px;height:17px}
+#sj-office #sj-examples {gap:6px;padding:4px 0}
+#sj-office #sj-examples button {padding:0 8px}
+#sj-office .sj-columns {align-items:start}
+#sj-office .sj-agenda {min-height:314px}
+#sj-office #sj-after {display:flex;flex-direction:column;gap:12px}
+#sj-office .sj-activity-field {display:grid;grid-template-columns:4.4em minmax(0,1fr);align-items:center;gap:10px;color:var(--sj-rest)}
+#sj-office .sj-activity-field input {height:43px;color:var(--sj-text)}
+#sj-office .sj-hold-choice {padding:12px 14px;background:var(--sj-soft);border-radius:12px}
+#sj-office .sj-hold-choice label {display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-weight:600;color:var(--sj-text);cursor:var(--sj-cursor,auto)}
+#sj-office #sj-hold {width:17px;height:17px;box-shadow:none;accent-color:var(--sj-main);padding:0;cursor:inherit}
+#sj-office #sj-hold-count {font-size:13px;color:var(--sj-muted);font-weight:400;margin-left:auto}
+#sj-office #sj-hold-hint {font-size:13px;line-height:1.6;color:var(--sj-rest);margin:5px 0 0 26px}
+#sj-office .sj-watch-choice {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:1px}
+#sj-office .sj-watch-choice button {padding:10px 4px;min-height:42px;color:var(--sj-rest);box-shadow:inset 0 0 0 1px var(--sj-control)}
+#sj-office .sj-watch-choice button[aria-pressed=true] {background:var(--sj-fog);color:var(--sj-hot);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--sj-hot)}
+#sj-office #sj-watch-tip {margin:-3px 0 1px;font-size:13px;color:var(--sj-rest);line-height:1.7}
+#sj-office .sj-on-break #sj-display {font-size:clamp(54px,7.2cqw,74px);margin:2px 0 5px -.04em}
+#sj-office .sj-on-break #sj-display.sj-long {font-size:clamp(39px,6.65cqw,68px)}
+#sj-office #sj-live-info {max-width:min(500px,65%);overflow-wrap:anywhere;color:var(--sj-hero-label);font-size:15px;font-weight:500;margin:0 0 17px}
+#sj-office #sj-activity-row {margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;color:var(--sj-hot);background:var(--sj-fog);border-radius:13px}
+#sj-office #sj-activity-row .sj-icon {height:22px;width:22px}
+#sj-office #sj-activity-row div {min-width:0;overflow-wrap:anywhere}
+#sj-office #sj-activity-row strong {display:block;font-size:16px;font-weight:600;color:var(--sj-text)}
+#sj-office #sj-activity-row p {font-size:13px;margin-top:3px;line-height:1.6}
+#sj-office .sj-waiting .sj-type {color:var(--sj-muted);background:var(--sj-soft)}
+#sj-office .sj-waiting .sj-item-text small {color:var(--sj-hot);font-size:13px}
+#sj-office #sj-agenda-summary {padding:15px 16px;margin-top:18px;text-align:left;line-height:1.6;background:var(--sj-soft);border-radius:14px}
+#sj-office #sj-agenda-summary strong {display:block;font-weight:600;color:var(--sj-hot);margin-bottom:5px}
+#sj-office #sj-agenda-summary div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0}
+#sj-office #sj-agenda-summary div+div {border-top:1px solid var(--sj-control)}
+#sj-office #sj-agenda-summary span {overflow-wrap:anywhere}
+#sj-office #sj-agenda-summary time {font-size:13px;color:var(--sj-rest);text-align:right;font-variant-numeric:tabular-nums;max-width:55%;flex-shrink:0}
+@container sj (max-width: 855px) {
+  #sj-office .sj-modes button {gap:3px}
+  #sj-office .sj-modes .sj-icon {width:15px;height:15px}
+  #sj-office .sj-activity-field {font-size:14px;gap:5px}
+  #sj-office .sj-hold-choice {padding-inline:11px}
+  #sj-office #sj-live-info {max-width:75%}
+}
+@container sj (min-width: 706px) and (max-width: 790px) {
+  #sj-office .sj-modes [data-icon] {display:none}
+}
+@container sj (max-width:705px) {
+  #sj-office .sj-agenda {min-height:0}
+  #sj-office .sj-box:has(#sj-after:not([hidden])) {padding-bottom:18px}
+}
+@container sj (max-width:420px) {
+  #sj-office .sj-modes [data-icon],#sj-office #sj-examples>span {display:none}
+  #sj-office #sj-live-info {max-width:85%;font-size:14px}
+  #sj-office #sj-examples button {font-size:12px;padding:0 6px}
+  #sj-office #sj-examples {gap:5px}
+  #sj-office .sj-watch-choice button {font-size:13px;gap:5px}
+  #sj-office .sj-on-break .sj-hero-actions button {padding:0 10px}
+}
